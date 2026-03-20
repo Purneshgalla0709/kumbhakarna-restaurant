@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kumbhakarna Restaurant</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Poppins',sans-serif;background:#f5f5f5;}
+header{background:#111;color:#fff;text-align:center;padding:15px;}
+.container{padding:15px;max-width:900px;margin:auto;}
+.menu-item{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:12px;border-radius:10px;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,0.08);}
+.left{max-width:60%;}
+.price{color:#e63946;font-weight:bold;}
+.qty-control{display:flex;align-items:center;gap:8px;}
+.qty-btn{width:28px;height:28px;border:none;background:#eee;border-radius:6px;font-size:16px;cursor:pointer;}
+.cart-box{background:#fff;padding:15px;border-radius:10px;margin-top:20px;}
+.bill{background:#000;color:#0f0;font-family:monospace;padding:15px;border-radius:10px;margin-top:15px;}
+.popup{position:fixed;top:20px;right:20px;background:#28a745;color:#fff;padding:10px;border-radius:6px;display:none;}
+.category{margin-top:20px;font-weight:600;font-size:18px;}
+</style>
+</head>
+<body>
+
+<div class="popup" id="popup">Item added ✅</div>
+
+<header><h2>Mr Kumbhakarna Restaurant</h2></header>
+
+<div class="container" id="menuList"></div>
+
+<div class="container cart-box">
+<h3>🛒 Your Cart</h3>
+<div id="cartItems"></div>
+<h4>Total: ₹<span id="total">0</span></h4>
+<div class="bill" id="bill"></div>
+</div>
+
+<script>
+const menu = {
+"Chinese Non Veg Starters":[
+["Strip Chicken",299],["Chicken Gold Coin",299],["Greenland Chicken",299],["Yoga Chicken",299],["Crispy Thread Chicken",299],["Sesame Chicken",280],["Chicken Tai Pai",280],["Lemon Coriander Chicken",280],["Chicken Majestic",290],["Chicken 555",290],["Chicken Lollipop",299],["Chilli Chicken",240],["Chicken Chilli Garlic",280],["Lemon Chicken",280],["Allam Kodi Vepudu",270],["Velluli Kodi Vepudu",270],["Chicken 65",240],["Popcorn Chicken",299],["Chicken Cheese Stick",299],["Drums Of Heaven",299],["Dragon Chicken",280],["Chicken Manchurian",280],["Jeedi Pappu Kodi Vepudu",299]
+],
+"Prawns Starters":[
+["Yoga Prawns",320],["Prawns Lemon Coriander",320],["Stuffed Prawns",320],["Loose Prawns",299],["Tempura Prawns",320],["Golden Fried Prawns",299],["Prawns Sizzler",360]
+],
+"Fish Starters":[
+["Fish Lemon Butter Sauce",320],["Dragon Fish",299],["Fish Finger",299],["Crispy Fried Fish",320],["Apollo Fish",299],["Grill Fish",340],["Chilli Fish",299],["Fish Manchurian",299],["Fish 65",299],["Fish Sizzler",350]
+]
+};
+
+let cart={};
+
+function renderMenu(){
+const container=document.getElementById("menuList");
+for(let category in menu){
+container.innerHTML += `<div class='category'>${category}</div>`;
+menu[category].forEach(([name,price])=>{
+container.innerHTML += `
+<div class="menu-item">
+<div class="left">
+<div>${name}</div>
+<div class="price">₹${price}</div>
+</div>
+<div class="qty-control">
+<button class="qty-btn" onclick="updateQty('${name}',${price},-1)">-</button>
+<span id="qty-${name}">0</span>
+<button class="qty-btn" onclick="updateQty('${name}',${price},1)">+</button>
+</div>
+</div>`;
+});
+}
+}
+
+function showPopup(){
+const p=document.getElementById("popup");
+p.style.display="block";
+setTimeout(()=>p.style.display="none",1000);
+}
+
+function updateQty(name,price,change){
+if(!cart[name]) cart[name]={price:price,qty:0};
+cart[name].qty += change;
+if(cart[name].qty<=0) delete cart[name];
+updateUI();
+if(change>0) showPopup();
+}
+
+function updateUI(){
+let total=0;
+let html="";
+let bill="---- BILL ----\n";
+for(let item in cart){
+let q=cart[item].qty;
+let p=cart[item].price;
+let sum=q*p;
+html += `<div>${item} x ${q} = ₹${sum}</div>`;
+bill += `${item} x${q} = ${sum}\n`;
+total+=sum;
+}
+bill += "----------------\n";
+bill += `TOTAL = ${total}`;
+document.getElementById("cartItems").innerHTML=html;
+document.getElementById("total").innerText=total;
+document.getElementById("bill").innerText=bill;
+
+// update qty display
+Object.keys(menu).forEach(cat=>{
+menu[cat].forEach(([name])=>{
+const el=document.getElementById(`qty-${name}`);
+if(el) el.innerText = cart[name]?.qty || 0;
+});
+});
+}
+
+renderMenu();
+</script>
+
+</body>
+</html>
